@@ -62,25 +62,31 @@ function toast(msg, ms = 2200) {
   toast._t = setTimeout(() => t.classList.remove("show"), ms);
 }
 
+function placeQuery(r) {
+  // Nome + indirizzo: Google Maps lo risolve nella scheda del locale
+  return `${r.name || ""} ${r.address || ""}`.trim();
+}
+
 function mapsLinkFor(r) {
-  // Preferisci place_id se presente, altrimenti coordinate, altrimenti nome+indirizzo
+  // 1) place_id → scheda esatta del locale
   if (r.placeId) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name)}&query_place_id=${r.placeId}`;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeQuery(r) || r.name)}&query_place_id=${r.placeId}`;
   }
-  if (r.lat != null && r.lng != null) {
-    return `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;
-  }
-  const q = encodeURIComponent(`${r.name} ${r.address || ""}`.trim());
-  return `https://www.google.com/maps/search/?api=1&query=${q}`;
+  // 2) nome+indirizzo → Google apre la scheda del locale (le coordinate nude aprono solo un pin generico)
+  const q = placeQuery(r);
+  if (q) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  // 3) ultima risorsa: coordinate
+  return `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;
 }
 
 function navLinkFor(r) {
   // Link diretto alla navigazione (apre Google Maps con direzioni)
-  if (r.lat != null && r.lng != null) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}${r.placeId ? `&destination_place_id=${r.placeId}` : ""}`;
+  const q = placeQuery(r);
+  if (r.placeId) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q || `${r.lat},${r.lng}`)}&destination_place_id=${r.placeId}`;
   }
-  const q = encodeURIComponent(`${r.name} ${r.address || ""}`.trim());
-  return `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+  if (q) return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`;
 }
 
 function iconEmoji(icon) {
