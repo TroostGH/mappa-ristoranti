@@ -283,7 +283,8 @@ main { padding: 0; }
 .card-actions {
   display: flex;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: auto; /* pulsanti sempre in fondo alla scheda, allineati nella riga */
+  padding-top: 4px;
 }
 .card-actions a, .card-actions button {
   flex: 1;
